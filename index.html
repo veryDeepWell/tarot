@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101917"><meta name="description" content="Девять карт, девять точек зрения. Расклад таро с позиционными трактовками и библиотекой арканов.">
+<title>9 врат · Пространство таро</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
+<script src="./core.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+<div class="site-shell">
+<header class="header"><a class="brand" href="./" aria-label="9 врат — главная"><span class="brand-mark">✳</span><span>9 врат<small>ПРОСТРАНСТВО ТАРО</small></span></a><nav aria-label="Основная навигация"><button class="nav-button active" data-view="spread" aria-pressed="true">Расклад</button><button class="nav-button" data-view="library" aria-pressed="false">Библиотека карт</button></nav><span class="header-note"><i></i> Немного магии. Много смыслов.</span></header>
+<main>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">ПРИСЛУШАЙТЕСЬ К СЕБЕ <span>✦</span></div><h1>У каждой карты —<br><em>своя история.</em></h1><p>Иногда, чтобы увидеть путь, достаточно остановиться.<br class="desktop-break"> Задайте вопрос. Разложите карты. Найдите свой смысл.</p><div class="hero-meta"><span>IX <b>позиций в раскладе</b></span><span>✧ <b>прямые и перевёрнутые карты</b></span></div></div><div class="hero-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><div class="mini-card mini-left"><span>XVII</span><div>✧</div><small>ЗВЕЗДА</small></div><div class="mini-card mini-right"><span>XIX</span><div>☼</div><small>СОЛНЦЕ</small></div><div class="mini-card mini-front"><span>XVIII</span><svg viewBox="0 0 160 190" fill="none"><circle cx="80" cy="78" r="48" stroke="currentColor" opacity=".35"/><path d="M96 32a44 44 0 1 0 0 87 48 48 0 0 1 0-87Z" fill="currentColor" opacity=".8"/><path d="m18 166 35-47 28 47 27-35 34 35M30 174h100" stroke="currentColor"/><path d="m120 48 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor"/></svg><small>ЛУНА</small></div><span class="art-caption">AS ABOVE, SO BELOW</span></div></section>
+<div id="loadState" class="notice" role="status">Открываем колоду…</div>
+<section id="errorState" class="notice error" hidden><h2>Колода пока недоступна</h2><p id="errorText"></p><button id="retryBtn" class="button secondary">Попробовать снова</button></section>
+<div id="workspace" hidden>
+<section id="spreadView">
+<div class="section-heading"><div><div class="eyebrow">ВАШ МАЛЕНЬКИЙ РИТУАЛ</div><h2>Расклад «9 врат» <span class="heading-star">✧</span></h2></div><button class="text-button" id="helpBtn" aria-expanded="false" aria-controls="helpPanel">Как это работает <span>↗</span></button></div>
+<div id="helpPanel" class="notice" hidden>Выберите девять разных карт из своей колоды или доверьтесь случайному раскладу. Для каждой позиции есть отдельная трактовка. Если карта лежит вверх ногами, включите «Перевёрнутая». Затем нажмите «Открыть трактовку». Символы на сайте декоративные и не воспроизводят изображения физической колоды.</div>
+<div class="question-wrap"><label for="question">С каким вопросом вы пришли? <span>необязательно</span></label><input id="question" maxlength="500" placeholder="О чём мне стоит задуматься сейчас?" autocomplete="off"><span class="question-star" aria-hidden="true">✧</span></div>
+<div class="board-toolbar"><div class="board-mode"><span class="tiny-star">✦</span> Девять точек зрения</div><div class="board-actions"><label class="toggle-label"><input type="checkbox" id="allowReverse" checked> Учитывать перевёрнутые при вытягивании</label><button class="button secondary" id="randomBtn"><span>⤨</span> Вытянуть карты</button><button class="icon-button" id="clearBtn" aria-label="Очистить расклад" title="Очистить расклад">↺</button></div></div>
+<div id="spreadGrid" class="spread-grid"></div>
+<div class="reading-actions"><div class="progress-block"><span id="progressText">Выбрано 0 из 9 карт</span><div class="progress-track"><div id="progressBar"></div></div><small id="saveState">Выбор сохраняется в этом браузере</small></div><button class="button primary" id="generateBtn" disabled>Открыть трактовку <span>✧</span></button></div>
+<section id="reading" class="reading" hidden aria-labelledby="readingTitle"><div class="section-heading"><div><div class="eyebrow">КАРТЫ НА СТОЛЕ</div><h2 id="readingTitle" tabindex="-1">История вашего расклада</h2></div><button class="button secondary" id="exportBtn">Скачать текст ↓</button></div><p id="readingQuestion" class="reading-question"></p><div id="interpretationText" class="reading-list"></div></section>
+</section>
+<section id="libraryView" hidden><div class="section-heading"><div><div class="eyebrow">ЗНАКОМСТВО С АРКАНАМИ</div><h2>Библиотека карт</h2></div><span id="libraryCount" class="muted"></span></div><p class="library-intro">Каждая карта меняет смысл в зависимости от позиции. Выберите аркан, чтобы прочитать его трактовки.</p><div class="library-tools"><label class="search-wrap"><span class="sr-only">Поиск карт</span><input type="search" id="search" placeholder="Найти карту…"></label><label><span class="sr-only">Масть</span><select id="suitFilter"><option value="">Все арканы</option>Старшие арканы</option>Жезлы</option><option>Кубки</option><option>Мечи</option><option>Пентакли</option></select></label></div><p class="deck-note">В исходной колоде 75 карт. Пока отсутствуют Рыцарь, Королева и Король Жезлов.</p><div id="libraryGrid" class="library-grid"></div><p id="noCards" class="notice" hidden>Карты не найдены. Попробуйте другой запрос.</p></section>
+</div>
+</main>
+<footer><a class="footer-brand" href="./">✳ <span>9 врат</span></a><p>Карты — повод для размышлений.<br>Свой путь выбираете вы.</p><span class="footer-end">СОЗДАЙТЕ МЕСТО ДЛЯ НЕОЖИДАННОГО <span>✦</span></span></footer>
+</div>
+<dialog id="cardDialog" aria-labelledby="dialogTitle"><div class="dialog-head"><div><div id="dialogGroup" class="eyebrow"></div><h2 id="dialogTitle"></h2></div><button id="closeDialog" class="icon-button" aria-label="Закрыть">×</button></div><p id="dialogKeywords" class="muted"></p><label class="dialog-toggle"><input id="dialogReversed" type="checkbox"> Перевёрнутая карта</label><div id="dialogContent"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>

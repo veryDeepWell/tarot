@@ -1,0 +1,25 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const C = require('./core.js');
+const data = JSON.parse(fs.readFileSync(path.join(__dirname,'cards.json'),'utf8'));
+const names = C.sortNames(Object.keys(data));
+let passed = 0;
+function test(name, fn) {fn();passed++;console.log('✓ '+name);}
+test('Every card contains all 18 positional readings',()=>assert.equal(C.validate(data),data));
+test('Fool comes before Magician; major arcana follow canonical order',()=>{assert.equal(names[0],'0 Шут');assert.equal(names[1],'I Маг');assert.equal(names[21],'XXI Мир');});
+test('Minor arcana follow suit and numeric rank',()=>{assert.equal(names[22],'Туз Жезлы');assert.ok(names.indexOf('9 Мечи')<names.indexOf('10 Мечи'));assert.ok(names.indexOf('10 Кубки')<names.indexOf('Паж Кубки'));assert.equal(names.at(-1),'Король Пентакли');});
+test('All suits are classified correctly',()=>{assert.equal(C.group('Король Пентакли'),'Пентакли');assert.equal(C.group('XVIII Луна'),'Старшие арканы');});
+test('Malformed libraries are rejected',()=>{for(const value of [null,[],{},'x',{bad:null},{bad:{pos1:'text'}}])assert.throws(()=>C.validate(value));});
+test('Recovery removes unknown cards and duplicates',()=>{const result=C.restore([{name:names[0],reversed:true},{name:names[0],reversed:true},{name:'missing'}],names);assert.equal(result.length,9);assert.equal(result[0].name,names[0]);assert.equal(result[1].name,'');assert.equal(result[2].name,'');assert.equal(result[0].reversed,true);});
+test('Damaged and missing saved state restores safely',()=>{for(const input of [null,{},'invalid',[],[null,42,{name:[]}]] )assert.equal(C.restore(input,names).filter(c=>c.name).length,0);});
+test('Random draws never repeat cards (1000 draws)',()=>{for(let i=0;i<1000;i++){const result=C.draw(C.empty(),names,true);assert.equal(new Set(result.map(c=>c.name)).size,9);assert.ok(result.every(c=>names.includes(c.name)));}});
+test('Drawing fills only empty positions and preserves reversals',()=>{const state=C.empty();state[4]={name:names[0],reversed:true};const result=C.draw(state,names,false);assert.deepEqual(result[4],state[4]);assert.ok(result.filter((_,i)=>i!==4).every(c=>!c.reversed));assert.equal(state[0].name,'');});
+test('Complete spread is unchanged by drawing',()=>{const state=C.draw(C.empty(),names,true);assert.deepEqual(C.draw(state,names,true),state);});
+test('Insufficient deck fails explicitly',()=>assert.throws(()=>C.draw(C.empty(),names.slice(0,8),false)));
+test('Reversal option controls new cards',()=>{assert.ok(C.draw(C.empty(),names,false,()=>0).every(c=>!c.reversed));assert.ok(C.draw(C.empty(),names,true,()=>0).every(c=>c.reversed));});
+test('Application JavaScript parses',()=>{new vm.Script(fs.readFileSync(path.join(__dirname,'app.js'),'utf8'));});
+test('Application DOM references resolve in HTML or generated slots',()=>{const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');const app=fs.readFileSync(path.join(__dirname,'app.js'),'utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(id),'Missing id '+id);});
+console.log('\n'+passed+' checks passed.');
